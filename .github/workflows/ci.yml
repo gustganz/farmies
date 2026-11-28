@@ -1,11 +1,15 @@
 # On every push (any branch) and pull request: unit tests, and a start test of the packaged app on
-# a real macOS and Windows machine (scripts/smoke.js). The snapshots are attached to the run.
+# a real macOS and Windows machine (scripts/smoke.js). The snapshots are force-pushed to the
+# branch ci-snapshot-<os> (no artifacts: nothing may land in the Actions storage).
 name: CI
 
 on:
   push:
     branches: ['**']
   pull_request:
+
+permissions:
+  contents: write
 
 jobs:
   test:
@@ -15,7 +19,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
       - run: npm ci
       - run: npm test
 
@@ -37,7 +40,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
       - run: npm ci
       # the native Windows hook (PowerShell) and the console focus script, run for real
       - name: Windows hook tests
@@ -48,9 +50,15 @@ jobs:
         run: npx electron-builder ${{ matrix.target }} --dir --publish never
       - name: Start test
         run: node scripts/smoke.js
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: snapshot-${{ matrix.os }}
-          path: dist/smoke-*.png
-          if-no-files-found: ignore
+      - name: Publish snapshots to the ci-snapshot-<os> branch
+        if: always() && github.event_name == 'push' && hashFiles('dist/smoke-*.png') != ''
+        run: |
+          os=$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')
+          dir=$(mktemp -d)
+          cp dist/smoke-*.png "$dir"/
+          cd "$dir"
+          git init -q -b "ci-snapshot-$os"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "Snapshot ${GITHUB_SHA::7} ($GITHUB_REF_NAME)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-snapshot-$os"

@@ -51,8 +51,10 @@ developer and release notes: docs/entwicklung.md.
 - Look at graphics as PNGs: `node scripts/preview-animals.js out.png`, `node scripts/preview-bubbles.js 3u out.png`.
   Check every visual change this way before calling it done.
 - Real app runs only in CI: `.github/workflows/ci.yml` builds and start-tests the packaged app on macOS
-  and Windows on every push (`scripts/smoke.js`, snapshot PNG attached as artifact:
-  `gh run download <id>`). Push your branch and check the run when you changed app code.
+  and Windows on every push (`scripts/smoke.js`). The snapshot PNGs are force-pushed to the
+  branches `ci-snapshot-macos` and `ci-snapshot-windows` (latest push only):
+  `git fetch origin ci-snapshot-windows && git show FETCH_HEAD --stat`. Push your branch and check
+  the run when you changed app code.
 - `scripts/run-windows.sh` only works on Gust's WSL machine.
 
 ## Releases
@@ -65,6 +67,11 @@ only bump the version on main after Gust's OK for the release.
 
 ## Rules learned the hard way
 
+- **GitHub Actions must not use the Actions storage** (its quota is limited): no
+  `actions/upload-artifact`, no `actions/cache`, no `cache:` option of a `setup-*` action, no
+  `gradle/actions/setup-gradle`, no uv/pip cache. Every run builds from scratch. Files someone
+  needs go into a GitHub release (`gh release upload --clobber`) or are force-pushed to a
+  separate branch, never into an artifact.
 - A release must be complete when it becomes public: `release.yml` creates it as a draft and publishes
   it only after all files are uploaded (installed apps update the moment they see it).
 - Never rename release assets (`Farmies-<v>-portable.exe`, `Farmies-<v>-mac-<arch>.zip`): installed
