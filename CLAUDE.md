@@ -44,11 +44,15 @@ developer and release notes: docs/entwicklung.md.
 - `src/meadow.js`: the seasonal meadow at the bottom of the hover panel (props per month, visiting
   animals); UMD like `animals.js`. The hook stores short context (prompt, last tool step, result) for it.
 - `src/updater.js` + `src/releases.js`: GitHub Releases updater (hourly + menu "Nach Updates suchen").
+- `src/pixoo.js` (16x16 heads, scenes per state, Divoom protocol) + `src/pixoo-device.js` (connection):
+  Divoom Pixoo 16x16 over Bluetooth serial. Windows: `src/pixoo.ps1` finds the paired Pixoo's COM port
+  and writes the packets; macOS: `/dev/cu.*Pixoo*`. Tested on Pascal's Pixoo (Windows).
 
 ## Working without Windows, Mac or a display
 
 - `npm ci && npm test`: unit tests (node:test, `test/`), run anywhere.
-- Look at graphics as PNGs: `node scripts/preview-animals.js out.png`, `node scripts/preview-bubbles.js 3u out.png`.
+- Look at graphics as PNGs: `node scripts/preview-animals.js out.png`, `node scripts/preview-bubbles.js 3u out.png`,
+  `node scripts/preview-pixoo.js out.png`.
   Check every visual change this way before calling it done.
 - Real app runs only in CI: `.github/workflows/ci.yml` builds and start-tests the packaged app on macOS
   and Windows on every push (`scripts/smoke.js`). The snapshot PNGs are force-pushed to the
@@ -94,6 +98,6 @@ merge it into main without a pull request after Gust's OK. No pull requests.
 
 ## Open points
 
-- macOS beyond the start test is untested by hand (click focusing, autostart, update swap).
+- macOS beyond the start test is untested by hand (click focusing, autostart, update swap, Pixoo).
 - Claude Code *plugin panel* in Cursor/VS Code: bubbles should work, a click only brings the window
   (the companion extension only knows terminals). Gust has neither a Mac nor the plugin to test.

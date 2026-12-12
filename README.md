@@ -83,6 +83,17 @@ Die Wiese ändert sich jeden Monat, und ab und zu schaut ein kleiner Besucher vo
 
 <p align="center"><img src="docs/img/tiere.png" alt="Huhn, Kuh, Schwein, Schaf und Lama" width="720"></p>
 
+## Auf dem Divoom Pixoo
+
+Hast du einen **Divoom Pixoo** (16×16, Bluetooth), zeigt Farmies dein Tier zusätzlich dort, oder nur dort,
+wenn du es am Bildschirm ausblendest. Zu sehen ist der Kopf: Er nickt, solange Claude arbeitet, und schläft,
+wenn nichts los ist. Wartet etwas auf dich, schwenkt die Kamera zu den Sprechblasen über dem Kopf.
+
+1. Den Pixoo in den Bluetooth-Einstellungen des Rechners koppeln.
+2. Rechtsklick aufs Tier → *Pixoo* → *Auf Pixoo anzeigen* → *Ja*.
+
+Dort findest du auch den Verbindungsstatus, *Neu verbinden* und die Helligkeit. macOS ist noch ungetestet.
+
 ## Gut zu wissen
 
 - 🔒 Alles bleibt auf deinem Rechner. Farmies schickt nichts ins Internet, es schaut nur nach Updates.

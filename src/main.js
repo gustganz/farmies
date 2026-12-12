@@ -13,6 +13,8 @@ const { ensureHooks, recheckEditorExtension, sessionHome } = require('./hooks');
 const { WtTabs } = require('./wt-tabs');
 const problems = require('./problems');
 const { Updater } = require('./updater');
+const Pixoo = require('./pixoo');
+const { PixooDevice, supported: pixooSupported } = require('./pixoo-device');
 
 // The hen lives in a small transparent window that the renderer moves around (also across
 // displays); it is big enough for the bubble and the hover panel above the hen.
@@ -30,6 +32,7 @@ const sessions = new Sessions();
 const wtTabs = new WtTabs();
 const seenByFocus = new SeenByFocus();
 const updater = new Updater({ app, net, quit: () => app.quit() });
+const pixoo = new PixooDevice();
 const settings = {};
 
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -117,7 +120,7 @@ function createWindow() {
     win.webContents.on('preload-error', (_e, file, err) => debugLog('error preload', file, err.stack || err));
   }
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.showInactive());
+  win.once('ready-to-show', () => !settings.hidden && win.showInactive());
 }
 
 const currentAnimal = () => (Animals.ANIMALS[settings.animal] ? settings.animal : Animals.DEFAULT_ANIMAL);
@@ -136,7 +139,79 @@ function setAnimal(id) {
   settings.animal = id;
   saveSettings();
   win?.webContents.send('animal', id);
+  updatePixoo();
   updateTray();
+}
+
+// --- Pixoo (Divoom pixel frame, Bluetooth) ---
+
+const PIXOO_BRIGHTNESS = [25, 50, 75, 100];
+let pixooScene = ''; // animal and state currently on the Pixoo
+
+function updatePixoo() {
+  if (!pixoo.enabled) return;
+  const id = currentAnimal();
+  const state = Pixoo.overall(sessions.list);
+  if (pixooScene === `${id}:${state}`) return;
+  pixooScene = `${id}:${state}`;
+  pixoo.show(Pixoo.scene(id, state));
+}
+
+function setPixoo(changes) {
+  settings.pixoo = { ...settings.pixoo, ...changes };
+  saveSettings();
+  if ('brightness' in changes) pixoo.setBrightness(changes.brightness);
+  if ('enabled' in changes) {
+    pixooScene = '';
+    updatePixoo(); // before connecting: sent as soon as the connection is up
+    pixoo.setEnabled(changes.enabled);
+  }
+  updateTray();
+}
+
+function pixooStatus() {
+  switch (pixoo.status) {
+    case 'searching':
+      return 'Verbinde …';
+    case 'connected':
+      return `Verbunden: ${pixoo.detail}`;
+    case 'notfound':
+      return 'Kein gekoppelter Pixoo gefunden';
+    case 'error':
+      return `Nicht verbunden: ${pixoo.detail}`.slice(0, 70);
+    default:
+      return 'Aus';
+  }
+}
+
+function openBluetoothSettings() {
+  shell.openExternal(process.platform === 'win32' ? 'ms-settings:bluetooth' : 'x-apple.systempreferences:com.apple.BluetoothSettings');
+}
+
+function pixooMenu() {
+  if (!pixooSupported()) return [];
+  const brightness = settings.pixoo?.brightness ?? pixoo.brightness;
+  return [
+    {
+      label: 'Pixoo',
+      submenu: [
+        { label: pixooStatus(), enabled: false },
+        yesNoMenu('Auf Pixoo anzeigen', pixoo.enabled, (on) => setPixoo({ enabled: on })),
+        ...(pixoo.enabled ? [{ label: 'Neu verbinden', enabled: pixoo.status !== 'searching', click: () => pixoo.connect() }] : []),
+        {
+          label: 'Helligkeit',
+          submenu: PIXOO_BRIGHTNESS.map((value) => ({
+            label: `${value} %`,
+            type: 'radio',
+            checked: brightness === value,
+            click: () => setPixoo({ brightness: value }),
+          })),
+        },
+        { type: 'separator' },
+        { label: 'Bluetooth-Einstellungen öffnen (Pixoo koppeln)', click: openBluetoothSettings },
+      ],
+    },
+  ];
 }
 
 function setScale(value) {
@@ -233,7 +308,11 @@ function buildMenu(pending) {
         click: () => setScale(value),
       })),
     },
+    ...pixooMenu(),
     yesNoMenu('Ausblenden', !win?.isVisible(), (hide) => {
+      // remembered, so the animal can live on the Pixoo only
+      settings.hidden = hide;
+      saveSettings();
       if (hide) win.hide();
       else win.showInactive();
     }),
@@ -403,6 +482,7 @@ acquireLock().then((locked) => {
 
     sessions.on('change', (list) => {
       win?.webContents.send('sessions', list);
+      updatePixoo();
       updateTray();
       // native Windows sessions in Windows Terminal: find their tab once they need the user
       if (process.platform === 'win32') {
@@ -418,6 +498,10 @@ acquireLock().then((locked) => {
       updateTray();
     });
     updater.start();
+
+    pixoo.on('change', updateTray);
+    if (settings.pixoo?.brightness) pixoo.brightness = settings.pixoo.brightness;
+    if (settings.pixoo?.enabled) setPixoo({ enabled: true });
 
     // set up / repair the Claude Code hooks on every start
     ensureHooks().then((status) => {
@@ -469,5 +553,8 @@ acquireLock().then((locked) => {
   });
 
   app.on('window-all-closed', () => app.quit());
-  app.on('will-quit', () => wtTabs.stop());
+  app.on('will-quit', () => {
+    wtTabs.stop();
+    pixoo.disconnect(); // back to the Pixoo's clock
+  });
 });
