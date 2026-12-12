@@ -259,7 +259,7 @@ function drawBubble(img, { rows, color }, left, top, tail) {
 }
 
 // urgency order as in the window (renderer.js)
-const URGENCY = ['error', 'attention', 'question', 'done'];
+const URGENCY = ['error', 'attention', 'question', 'overdue', 'done'];
 // more would make the animation too long for the device
 const MAX_BUBBLES = 3;
 

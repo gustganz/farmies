@@ -18,6 +18,9 @@
   immer obenliegenden Fenster, das mit ihm über die Bildschirme wandert.
 - `src/animals.js` erzeugt alle Posen aus den Lauf-Animationen der Vorlage; `src/bubbles.js` die
   Sprechblasen und ihren Bogen; `src/meadow.js` die Wiese, die jeden Monat anders aussieht.
+- `src/pixoo.js` zeichnet die 16×16-Köpfe für den Divoom Pixoo und spricht sein Protokoll;
+  `src/pixoo-device.js` hält die Bluetooth-Verbindung (Windows über `src/pixoo.ps1` und den COM-Port des
+  gekoppelten Pixoo, macOS über `/dev/cu.*Pixoo*`).
 - Klick auf eine Blase holt die Session nach vorne: Windows Terminal (richtiger Tab), Windows-Konsole
   (PowerShell/cmd ohne WSL), Cursor, VS Code,
   Windsurf (Begleit-Erweiterung in `extension/`, wird automatisch installiert), JetBrains (Fenster),
@@ -82,7 +85,8 @@ Hintergrund-Aufgaben beim `Stop` (`background_tasks`, laut Claude Code nur laufe
 - Hooks ohne App einrichten (optional): `sh scripts/install-hook.sh`
 - Tests (ohne Windows/Mac/Display): `npm test`
 - Vorschau ohne Display: `node scripts/preview-animals.js` (alle Posen),
-  `node scripts/preview-bubbles.js <anzahl>` (Tiere mit Blasen)
+  `node scripts/preview-bubbles.js <anzahl>` (Tiere mit Blasen), `node scripts/preview-pixoo.js`
+  (Pixoo-Animationen)
 - Bilder fürs README: `node scripts/readme-shots.js` (braucht Playwright mit Chromium und ffmpeg).
   Nur erfundene Session-Namen verwenden, keine echten Projekte.
 - Debug: mit `FARMIES_DEBUG=1` schreibt die App Fensterbewegungen und den Hook-Status nach
