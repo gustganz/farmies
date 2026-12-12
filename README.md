@@ -21,8 +21,16 @@ Bescheid geben, wenn eine Claude-Code-Session dich braucht. Standard ist das Huh
   - Cursor, VS Code, Windsurf: das Fenster und dort das Terminal der Session (Begleit-Erweiterung, wird
     automatisch installiert); JetBrains: das Fenster
   - macOS: Terminal.app und iTerm über das TTY, sonst die App der Session
-- **Tray-Icon** (Bauernhaus) bzw. **Rechtsklick aufs Tier**: Tier, Größe, alle als gesehen markieren, ausblenden, „Beim Login starten“,
-  über Farmies, deinstallieren, beenden.
+- **Tray-Icon** (Bauernhaus) bzw. **Rechtsklick aufs Tier**: Tier, Größe, Pixoo, alle als gesehen markieren,
+  ausblenden (bleibt über Neustarts), „Beim Login starten“, über Farmies, deinstallieren, beenden.
+- **Divoom Pixoo** (16×16, Bluetooth), zusätzlich oder statt am Bildschirm (dann *Ausblenden*): zeigt den Kopf
+  des Tiers. Arbeitet eine Session, nickt er und blinzelt; ist nichts los, schläft er (Zzz). Wartet etwas auf
+  dich, hüpft er auf einem Hintergrund, der in der Farbe der dringendsten Blase pulsiert, dann ploppt die
+  Sprechblase (`✗` `!` `?` `✓`) groß in der Mitte auf. Den Pixoo zuerst in den Bluetooth-Einstellungen des
+  Rechners koppeln, dann Menü → *Pixoo* → *Auf Pixoo anzeigen*. Dort auch Status, *Neu verbinden* und
+  Helligkeit. Verbindet sich bei Abbruch alle 30 s neu; ausschalten oder Beenden bringt die Uhr des Pixoo
+  zurück. Windows: über den seriellen Bluetooth-Port (COMx), den Windows beim Koppeln anlegt; macOS: über
+  `/dev/cu.*Pixoo*` (noch ungetestet).
 - **Updates**: die App schaut kurz nach dem Start und dann stündlich nach einem neuen
   [GitHub-Release](https://github.com/gustganz/farmies/releases). Gibt es eins, zeigt das Tier eine orange
   **NEW**-Blase (immer, zusätzlich zu den Session-Blasen) und das Panel einen Eintrag. Klick darauf lädt das
@@ -39,8 +47,11 @@ Bescheid geben, wenn eine Claude-Code-Session dich braucht. Standard ist das Huh
   immer obenliegenden Fenster, das mit ihm über die Bildschirme wandert.
 - `src/animals.js` erzeugt alle Posen aus den Lauf-Animationen der Vorlage (Liegen mit geschlossenen
   Augen, Strampeln, beim Huhn Flattern und Segeln); `src/bubbles.js` die Sprechblasen und ihren Bogen.
-- Vorschau ohne Display: `node scripts/preview-animals.js` (alle Posen) und
-  `node scripts/preview-bubbles.js <anzahl>` (alle Tiere mit Blasen, wie die App sie platziert).
+- `src/pixoo.js` zeichnet die 16×16-Köpfe und spricht das Pixoo-Protokoll; `src/pixoo-device.js` hält die
+  Verbindung (Windows über `src/pixoo.ps1`).
+- Vorschau ohne Display: `node scripts/preview-animals.js` (alle Posen),
+  `node scripts/preview-bubbles.js <anzahl>` (alle Tiere mit Blasen, wie die App sie platziert) und
+  `node scripts/preview-pixoo.js` (alle Pixoo-Animationen).
 
 ## Benutzen (fertige Pakete)
 
@@ -81,7 +92,7 @@ gebauten App auf echten macOS- und Windows-Rechnern (`scripts/smoke.js`): starte
 läuft, das Tier zeichnet, keine Fehler loggt und (macOS) die Hooks einrichtet. Ein Bildschirmfoto
 hängt am Lauf. Vor jedem Release läuft derselbe Starttest.
 
-Noch nicht von Hand getestet: macOS (außer dem Starttest: Klick-Fokussieren, Autostart, Update) und
+Noch nicht von Hand getestet: macOS (außer dem Starttest: Klick-Fokussieren, Autostart, Update, Pixoo) und
 das Claude-Plugin in Cursor/VS Code (die Blasen sollten kommen, ein Klick holt aber nur das Fenster,
 nicht das Claude-Panel).
 
