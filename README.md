@@ -24,9 +24,10 @@ Bescheid geben, wenn eine Claude-Code-Session dich braucht. Standard ist das Huh
 - **Tray-Icon** (Bauernhaus) bzw. **Rechtsklick aufs Tier**: Tier, Größe, Pixoo, alle als gesehen markieren,
   ausblenden (bleibt über Neustarts), „Beim Login starten“, über Farmies, deinstallieren, beenden.
 - **Divoom Pixoo** (16×16, Bluetooth), zusätzlich oder statt am Bildschirm (dann *Ausblenden*): zeigt den Kopf
-  des Tiers. Arbeitet eine Session, nickt er und blinzelt; ist nichts los, schläft er (Zzz). Wartet etwas auf
-  dich, hüpft er auf einem Hintergrund, der in der Farbe der dringendsten Blase pulsiert, dann ploppt die
-  Sprechblase (`✗` `!` `?` `✓`) groß in der Mitte auf. Den Pixoo zuerst in den Bluetooth-Einstellungen des
+  des Tiers mit angedeutetem Körper. Arbeitet eine Session, nickt er und blinzelt; ist nichts los, schläft er
+  (Zzz). Wartet etwas auf dich, hüpft er auf einem Hintergrund in der Farbe der dringendsten Blase, dann
+  schwenkt die Kamera zu den Sprechblasen (`✗` `!` `?` `✓`, bis zu 3, sonst „+N“) im Bogen über dem Kopf
+  und zurück. Den Pixoo zuerst in den Bluetooth-Einstellungen des
   Rechners koppeln, dann Menü → *Pixoo* → *Auf Pixoo anzeigen*. Dort auch Status, *Neu verbinden* und
   Helligkeit. Verbindet sich bei Abbruch alle 30 s neu; ausschalten oder Beenden bringt die Uhr des Pixoo
   zurück. Windows: über den seriellen Bluetooth-Port (COMx), den Windows beim Koppeln anlegt; macOS: über
