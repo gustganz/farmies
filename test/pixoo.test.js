@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const Animals = require('../src/animals');
 const Pixoo = require('../src/pixoo');
+const Bubbles = require('../src/bubbles');
 
 const image = (colorAt) => {
   const img = { w: 16, h: 16, data: new Uint8ClampedArray(16 * 16 * 4) };
@@ -49,17 +50,22 @@ test('animation: frames concatenated, sent in chunks of 200 bytes with total siz
   });
 });
 
-test('overall state: most urgent waiting session, else working, else asleep', () => {
-  assert.strictEqual(Pixoo.overall([]), 'sleep');
-  assert.strictEqual(Pixoo.overall([{ state: 'idle' }, { state: 'working' }]), 'working');
-  assert.strictEqual(Pixoo.overall([{ state: 'done' }, { state: 'working' }, { state: 'question' }]), 'question');
-  assert.strictEqual(Pixoo.overall([{ state: 'attention' }, { state: 'error' }]), 'error');
+test('plan: a bubble per waiting session (most urgent first, at most 3 with "+N"), else working or asleep', () => {
+  const states = (list) => Pixoo.plan(list.map((state) => ({ state })));
+  const glyph = (s) => ({ rows: Bubbles.GLYPHS[s].rows, color: Bubbles.GLYPHS[s].color });
+  assert.deepStrictEqual(states([]), { state: 'sleep', bubbles: [] });
+  assert.deepStrictEqual(states(['idle', 'working']), { state: 'working', bubbles: [] });
+  assert.deepStrictEqual(states(['done', 'working', 'error']), { state: 'waiting', bubbles: [glyph('error'), glyph('done')] });
+  const many = states(['done', 'question', 'done', 'attention', 'done']);
+  assert.deepStrictEqual(many.bubbles.slice(0, 2), [glyph('attention'), glyph('question')]);
+  assert.deepStrictEqual(many.bubbles[2], { rows: Bubbles.textRows('+3'), color: Bubbles.TEXT });
 });
 
 for (const id of Object.keys(Animals.ANIMALS)) {
   test(`${id}: every state has a 16x16 animation the device can take`, () => {
-    for (const state of ['sleep', 'working', 'attention', 'question', 'error', 'done']) {
-      const frames = Pixoo.scene(id, state);
+    for (const list of [[], ['working'], ['question'], ['error', 'done', 'attention', 'done']]) {
+      const state = list.join();
+      const frames = Pixoo.scene(id, Pixoo.plan(list.map((s) => ({ state: s }))));
       assert.ok(frames.length > 1, state);
       for (const f of frames) {
         assert.strictEqual(f.img.w * f.img.h, 256);

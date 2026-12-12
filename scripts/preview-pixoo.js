@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Renders what the Pixoo shows into one PNG (no device needed):
 //   node scripts/preview-pixoo.js [out.png]
-// Per animal one row per state (sleep, working, attention, question, error, done), all frames.
+// Per animal one row: asleep, working, one session waiting (?), three waiting (!, ✓, ✗); all frames.
 const fs = require('fs');
 const png = require('./png');
 const Animals = require('../src/animals');
@@ -9,10 +9,10 @@ const Pixoo = require('../src/pixoo');
 
 const SCALE = 10; // screen px per LED
 const GAP = 1; // LEDs between frames
-const STATES = ['sleep', 'working', 'attention', 'question', 'error', 'done'];
+const CASES = [[], ['working'], ['question'], ['attention', 'done', 'error']];
 const out = process.argv[2] || 'pixoo-preview.png';
 
-const rows = Object.keys(Animals.ANIMALS).map((id) => STATES.flatMap((state) => Pixoo.scene(id, state).map((f) => f.img)));
+const rows = Object.keys(Animals.ANIMALS).map((id) => CASES.flatMap((list) => Pixoo.scene(id, Pixoo.plan(list.map((state) => ({ state })))).map((f) => f.img)));
 
 const cell = Pixoo.SIZE + GAP;
 const cols = Math.max(...rows.map((r) => r.length));

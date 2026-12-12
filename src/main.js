@@ -146,15 +146,16 @@ function setAnimal(id) {
 // --- Pixoo (Divoom pixel frame, Bluetooth) ---
 
 const PIXOO_BRIGHTNESS = [25, 50, 75, 100];
-let pixooScene = ''; // animal and state currently on the Pixoo
+let pixooScene = ''; // animal and plan currently on the Pixoo
 
 function updatePixoo() {
   if (!pixoo.enabled) return;
   const id = currentAnimal();
-  const state = Pixoo.overall(sessions.list);
-  if (pixooScene === `${id}:${state}`) return;
-  pixooScene = `${id}:${state}`;
-  pixoo.show(Pixoo.scene(id, state));
+  const plan = Pixoo.plan(sessions.list);
+  const key = `${id}:${JSON.stringify(plan)}`;
+  if (pixooScene === key) return;
+  pixooScene = key;
+  pixoo.show(Pixoo.scene(id, plan));
 }
 
 function setPixoo(changes) {

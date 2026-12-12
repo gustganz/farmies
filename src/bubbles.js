@@ -119,7 +119,7 @@
     }));
   }
 
-  const api = { MAX_BUBBLES, WIDTH, HEIGHT, PIXEL, PAPER, INK, TEXT, GLYPHS, TAILS, UPDATE, tailX, plan, place };
+  const api = { MAX_BUBBLES, WIDTH, HEIGHT, PIXEL, PAPER, INK, TEXT, GLYPHS, TAILS, UPDATE, tailX, textRows, plan, place };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Bubbles = api;
 })(this);
