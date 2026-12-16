@@ -104,6 +104,7 @@ function createWindow() {
   const { workArea } = screen.getPrimaryDisplay();
   moveWindow(workArea.x + workArea.width / 2 - WIN_W / 2, workArea.y + workArea.height - WIN_H);
   keepOnTop();
+  applyScreenshotVisibility();
   // once only: without skipTransformProcessType every call hides the window and dock for a moment
   // (the app is a UI element already: LSUIElement, dock.hide)
   if (process.platform === 'darwin') {
@@ -121,6 +122,14 @@ function createWindow() {
   }
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.once('ready-to-show', () => !settings.hidden && win.showInactive());
+}
+
+// Hidden from screenshots and screen sharing unless the user turns it on. Windows 10 2004+:
+// WDA_EXCLUDEFROMCAPTURE (older Windows would show a black box instead). macOS: sharingType none,
+// which ScreenCaptureKit-based capture on macOS 15+ may ignore. webContents.capturePage still works.
+const showOnScreenshots = () => settings.showOnScreenshots === true;
+function applyScreenshotVisibility() {
+  win?.setContentProtection(!showOnScreenshots());
 }
 
 const currentAnimal = () => (Animals.ANIMALS[settings.animal] ? settings.animal : Animals.DEFAULT_ANIMAL);
@@ -316,6 +325,11 @@ function buildMenu(pending) {
       saveSettings();
       if (hide) win.hide();
       else win.showInactive();
+    }),
+    yesNoMenu('Auf Screenshots zeigen', showOnScreenshots(), (on) => {
+      settings.showOnScreenshots = on;
+      saveSettings();
+      applyScreenshotVisibility();
     }),
     ...(autostart.supported()
       ? [
