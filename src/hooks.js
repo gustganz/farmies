@@ -11,6 +11,7 @@ const { addHooks } = require('./hook-settings');
 const BASE = path.join(os.homedir(), '.farmies');
 const HOOK_SOURCE = path.join(__dirname, '..', 'hook', 'farmies-hook.sh');
 const HOOK_PS_SOURCE = path.join(__dirname, '..', 'hook', 'farmies-hook.ps1');
+const INSTALL_EXTENSION_SOURCE = path.join(__dirname, '..', 'hook', 'install-extension.sh');
 // via sh, so the script needs no executable bit (files written over \\wsl.localhost may lack it)
 const HOOK_CMD = 'sh "$HOME/.farmies/hook.sh"';
 // Native Windows: Claude runs hook commands in Git Bash, or in PowerShell without Git Bash. This
@@ -152,16 +153,12 @@ async function ensureEditorExtension(target, home) {
     const farmiesDir = path.join(home, '.farmies');
     fs.mkdirSync(farmiesDir, { recursive: true });
     fs.copyFileSync(VSIX, path.join(farmiesDir, 'farmies-terminal.vsix'));
-    writeIfChanged(
-      path.join(farmiesDir, 'install-extension.sh'),
-      '#!/bin/sh\n# Installs the Farmies companion extension into an editor server (written by the app).\n' +
-        '# newest server: cli/servers/<build>/server/bin (newer layout) or bin/<commit>/bin\n' +
-        'bin=$(ls -td "$HOME/$1"/cli/servers/*/server/bin/*-server "$HOME/$1"/bin/*/bin/*-server 2>/dev/null | head -n 1)\n' +
-        '[ -n "$bin" ] && "$bin" --install-extension "$HOME/.farmies/farmies-terminal.vsix" --force\n',
-    );
+    // a second try after a cleanup when the first fails, see the script
+    const script = fs.readFileSync(INSTALL_EXTENSION_SOURCE, 'utf8').replace(/\r\n/g, '\n');
+    writeIfChanged(path.join(farmiesDir, 'install-extension.sh'), script);
     const scriptInWsl = `${target.home}/.farmies/install-extension.sh`;
     for (const server of missing) {
-      const output = await runOutput('wsl.exe', ['-d', target.distro, '-e', 'sh', scriptInWsl, server], 120000);
+      const output = await runOutput('wsl.exe', ['-d', target.distro, '-e', 'sh', scriptInWsl, server], 240000);
       // counts only once it is really there
       if (hasExtension(path.join(home, server, 'extensions'))) done.push(server);
       else failed.push({ editor: server, output });

@@ -30,7 +30,10 @@
   Fenster nicht, öffnet Farmies kein neues, sondern zeigt einen Hinweis (alte Erweiterung: Fenster neu
   laden) oder einen Fehler mit vorausgefülltem GitHub-Issue (`src/problems.js`). Die Erweiterung wird
   beim Start und alle 5 Minuten geprüft; scheitert die Installation zweimal, kommt ebenfalls ein Fehler
-  mit Issue-Link.
+  mit Issue-Link. In WSL installiert `hook/install-extension.sh` (über die CLI des Editor-Servers);
+  meldet der Server „Please restart … before reinstalling“ (er führt noch eine alte Kopie, die er nicht
+  entfernen kann), löscht das Skript alle Spuren der Erweiterung (Ordner, `extensions.json`, `.obsolete`)
+  und versucht es einmal neu.
 - Eine Blase gilt als gesehen, wenn der User im Tab/Terminal der Session bleibt (`src/seen-by-focus.js`):
   5 s, auch wenn der Fokus schon vor der Blase dort war. Windows
   Terminal: `wt-watch.ps1` meldet den ausgewählten Tab des Vordergrundfensters; VS Code-Familie: die
